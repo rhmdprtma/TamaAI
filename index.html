@@ -10,9 +10,9 @@ header{padding:16px;background:#1e293b;font-size:22px;font-weight:bold}
 .wrap{display:grid;grid-template-columns:380px 1fr;gap:16px;padding:16px}
 .panel{background:#1e293b;border-radius:16px;padding:16px}
 .chat{height:260px;overflow:auto;background:#0f172a;border-radius:12px;padding:12px;margin-bottom:12px}
-.msg{margin:8px 0;padding:10px;border-radius:12px;background:#334155}
+.msg{margin:8px 0;padding:10px;border-radius:12px;background:#334155;white-space:pre-wrap}
 .ceo{background:#2563eb;text-align:right}
-input{width:72%;padding:12px;border-radius:10px;border:0}
+input{width:70%;padding:12px;border-radius:10px;border:0}
 button{padding:12px 16px;border:0;border-radius:10px;background:#22c55e;font-weight:bold;cursor:pointer}
 .office{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .room{background:#334155;border-radius:14px;padding:18px;text-align:center}
@@ -23,11 +23,11 @@ button{padding:12px 16px;border:0;border-radius:10px;background:#22c55e;font-wei
 </style>
 </head>
 <body>
-<header>🏢 TamaAI — Kantor Video TikTok</header>
+<header>🏢 TamaAI, Kantor Video TikTok</header>
 <div class="wrap">
   <div>
     <div class="panel">
-      <h3>💬 Chat CEO & Asisten Utama</h3>
+      <h3>💬 Chat CEO dan Asisten Utama</h3>
       <div class="chat" id="chatCEO"></div>
       <input id="perintah" placeholder="Bikin video soal salon Bluetooth">
       <button onclick="kirim()">Kirim</button>
@@ -46,57 +46,63 @@ button{padding:12px 16px;border:0;border-radius:10px;background:#22c55e;font-wei
   </div>
 </div>
 <script>
-const karyawan=[
- ["Asisten Utama","Bagi tugas & lapor ke CEO"],
- ["Riset Tren","Cari ide yang lagi rame"],
- ["Penulis Naskah","Bikin naskah 30 detik"],
- ["Voice Over","Siapin teks suara"],
- ["Editor Video","Susun adegan & teks layar"],
- ["Caption","Caption & hashtag"],
- ["Analis TikTok","Nilai potensi viral"]
-];
-const office=document.getElementById('office');
-office.innerHTML='<div class="room ceo-room">👑 <b>Ruang CEO</b>Bos TamaAI</div>'+
- karyawan.map((k,i)=>`<div class="room" id="room${i}">🧑‍💻<b>${k[0]}</b>${k[1]}</div>`).join('');
+const API_URL = window.location.origin;
 
-function tambah(id,teks,kelas=''){
- const el=document.getElementById(id);
- el.innerHTML+=`<div class="msg ${kelas}">${teks}</div>`;
- el.scrollTop=el.scrollHeight;
+const karyawan = [
+  ["Asisten Utama","Bagi tugas dan lapor ke CEO"],
+  ["Riset Tren","Cari ide yang lagi rame"],
+  ["Penulis Naskah","Bikin naskah 30 detik"],
+  ["Voice Over","Siapin teks suara"],
+  ["Editor Video","Susun adegan dan teks layar"],
+  ["Caption","Caption dan hashtag"],
+  ["Analis TikTok","Nilai potensi viral"]
+];
+
+const office = document.getElementById('office');
+office.innerHTML = '<div class="room ceo-room">👑 <b>Ruang CEO</b>Bos TamaAI</div>' +
+  karyawan.map((k,i) => `<div class="room" id="room${i}">🧑‍💻<b>${k[0]}</b>${k[1]}</div>`).join('');
+
+function tambah(id, teks, kelas=''){
+  const el = document.getElementById(id);
+  el.innerHTML += `<div class="msg ${kelas}">${teks}</div>`;
+  el.scrollTop = el.scrollHeight;
 }
-const tunggu=ms=>new Promise(r=>setTimeout(r,ms));
+const tunggu = ms => new Promise(r => setTimeout(r, ms));
 
 async function kirim(){
- const input=document.getElementById('perintah');
- const topik=input.value.trim()||'salon Bluetooth';
- input.value='';
- tambah('chatCEO','👑 CEO: Bikin video soal '+topik,'ceo');
- tambah('chatCEO','🤖 Asisten Utama: Siap Bos, tim langsung kerja!');
+  const input = document.getElementById('perintah');
+  const topik = input.value.trim() || 'salon Bluetooth';
+  input.value = '';
+  tambah('chatCEO', '👑 CEO: Bikin video soal ' + topik, 'ceo');
+  tambah('chatCEO', '🤖 Asisten Utama: Siap Bos, tim lagi kerja, tunggu sebentar...');
 
- const tugas=[
-  `Riset Tren: Angle paling rame soal ${topik} adalah masalah yang sering dialami orang.`,
-  `Penulis Naskah: Hook-nya: "Jangan beli ${topik} sebelum tau ini!"`,
-  `Voice Over: Teks suara 30 detik sudah siap dibacakan.`,
-  `Editor Video: Adegan 1 hook, adegan 2 masalah, adegan 3 solusi, adegan 4 penutup.`,
-  `Caption: Caption dan hashtag sudah dibuat.`,
-  `Analis TikTok: Potensi viral bagus kalau 3 detik pertama nendang.`
- ];
+  let hasilKerja = [];
+  try {
+    const res = await fetch(API_URL + '/api/perintah', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topik })
+    });
+    const data = await res.json();
+    hasilKerja = data.hasil;
+  } catch (e) {
+    tambah('chatCEO', '🤖 Asisten Utama: Bos, otaknya error. Cek GEMINI_API_KEY di Vercel.');
+    return;
+  }
 
- for(let i=0;i<tugas.length;i++){
-   document.getElementById('room'+(i+1)).classList.add('working');
-   await tunggu(900);
-   tambah('chatKaryawan','🧑‍💻 '+tugas[i]);
-   document.getElementById('room'+(i+1)).classList.remove('working');
- }
+  for (let i = 0; i < hasilKerja.length; i++){
+    document.getElementById('room' + (i+1)).classList.add('working');
+    await tunggu(700);
+    tambah('chatKaryawan', '🧑‍💻 ' + hasilKerja[i].nama + ': ' + hasilKerja[i].jawaban);
+    document.getElementById('room' + (i+1)).classList.remove('working');
+  }
 
- document.getElementById('hasil').innerHTML=
- `<b>Judul:</b> Jangan Beli ${topik} Sebelum Tau Ini!<br><br>
-  <b>Naskah:</b> "Banyak orang salah beli ${topik}. Padahal yang penting itu cek dulu kebutuhanmu, baru pilih yang cocok. Kalau asal beli, uang kebuang, hasilnya zonk."<br><br>
-  <b>Teks layar:</b> JANGAN ASAL BELI! ⚠️<br>
-  <b>Caption:</b> Pengalaman gua soal ${topik} 🔊 #fyp #tiktokindonesia #tips`;
- tambah('chatCEO','🤖 Asisten Utama: Beres Bos, hasil videonya sudah di panel Hasil Video.');
+  document.getElementById('hasil').innerHTML =
+    hasilKerja.map(h => `<b>${h.nama}:</b><br>${h.jawaban}`).join('<br><br>');
+  tambah('chatCEO', '🤖 Asisten Utama: Beres Bos, hasilnya sudah di panel Hasil Video.');
 }
-tambah('chatCEO','🤖 Asisten Utama: Halo Bos, mau bikin video apa hari ini?');
+
+tambah('chatCEO', '🤖 Asisten Utama: Halo Bos, mau bikin video apa hari ini?');
 </script>
 </body>
 </html>
