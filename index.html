@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TamaAI - Kantor AI</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#0f172a;color:#fff}
+header{padding:16px;background:#1e293b;font-size:22px;font-weight:bold}
+.wrap{display:grid;grid-template-columns:380px 1fr;gap:16px;padding:16px}
+.panel{background:#1e293b;border-radius:16px;padding:16px}
+.chat{height:260px;overflow:auto;background:#0f172a;border-radius:12px;padding:12px;margin-bottom:12px}
+.msg{margin:8px 0;padding:10px;border-radius:12px;background:#334155}
+.ceo{background:#2563eb;text-align:right}
+input{width:72%;padding:12px;border-radius:10px;border:0}
+button{padding:12px 16px;border:0;border-radius:10px;background:#22c55e;font-weight:bold;cursor:pointer}
+.office{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.room{background:#334155;border-radius:14px;padding:18px;text-align:center}
+.room b{display:block;font-size:18px;margin-bottom:6px}
+.ceo-room{grid-column:1/-1;background:#7c3aed;font-size:20px}
+.working{outline:3px solid #22c55e}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>🏢 TamaAI — Kantor Video TikTok</header>
+<div class="wrap">
+  <div>
+    <div class="panel">
+      <h3>💬 Chat CEO & Asisten Utama</h3>
+      <div class="chat" id="chatCEO"></div>
+      <input id="perintah" placeholder="Bikin video soal salon Bluetooth">
+      <button onclick="kirim()">Kirim</button>
+    </div>
+    <br>
+    <div class="panel">
+      <h3>👀 Pantau Chat Karyawan</h3>
+      <div class="chat" id="chatKaryawan"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>🏢 Kantor TamaAI</h3>
+    <div class="office" id="office"></div>
+    <h3>🎬 Hasil Video</h3>
+    <div class="chat" id="hasil">Belum ada hasil. Kasih perintah dulu, Bos.</div>
+  </div>
+</div>
+<script>
+const karyawan=[
+ ["Asisten Utama","Bagi tugas & lapor ke CEO"],
+ ["Riset Tren","Cari ide yang lagi rame"],
+ ["Penulis Naskah","Bikin naskah 30 detik"],
+ ["Voice Over","Siapin teks suara"],
+ ["Editor Video","Susun adegan & teks layar"],
+ ["Caption","Caption & hashtag"],
+ ["Analis TikTok","Nilai potensi viral"]
+];
+const office=document.getElementById('office');
+office.innerHTML='<div class="room ceo-room">👑 <b>Ruang CEO</b>Bos TamaAI</div>'+
+ karyawan.map((k,i)=>`<div class="room" id="room${i}">🧑‍💻<b>${k[0]}</b>${k[1]}</div>`).join('');
+
+function tambah(id,teks,kelas=''){
+ const el=document.getElementById(id);
+ el.innerHTML+=`<div class="msg ${kelas}">${teks}</div>`;
+ el.scrollTop=el.scrollHeight;
+}
+const tunggu=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function kirim(){
+ const input=document.getElementById('perintah');
+ const topik=input.value.trim()||'salon Bluetooth';
+ input.value='';
+ tambah('chatCEO','👑 CEO: Bikin video soal '+topik,'ceo');
+ tambah('chatCEO','🤖 Asisten Utama: Siap Bos, tim langsung kerja!');
+
+ const tugas=[
+  `Riset Tren: Angle paling rame soal ${topik} adalah masalah yang sering dialami orang.`,
+  `Penulis Naskah: Hook-nya: "Jangan beli ${topik} sebelum tau ini!"`,
+  `Voice Over: Teks suara 30 detik sudah siap dibacakan.`,
+  `Editor Video: Adegan 1 hook, adegan 2 masalah, adegan 3 solusi, adegan 4 penutup.`,
+  `Caption: Caption dan hashtag sudah dibuat.`,
+  `Analis TikTok: Potensi viral bagus kalau 3 detik pertama nendang.`
+ ];
+
+ for(let i=0;i<tugas.length;i++){
+   document.getElementById('room'+(i+1)).classList.add('working');
+   await tunggu(900);
+   tambah('chatKaryawan','🧑‍💻 '+tugas[i]);
+   document.getElementById('room'+(i+1)).classList.remove('working');
+ }
+
+ document.getElementById('hasil').innerHTML=
+ `<b>Judul:</b> Jangan Beli ${topik} Sebelum Tau Ini!<br><br>
+  <b>Naskah:</b> "Banyak orang salah beli ${topik}. Padahal yang penting itu cek dulu kebutuhanmu, baru pilih yang cocok. Kalau asal beli, uang kebuang, hasilnya zonk."<br><br>
+  <b>Teks layar:</b> JANGAN ASAL BELI! ⚠️<br>
+  <b>Caption:</b> Pengalaman gua soal ${topik} 🔊 #fyp #tiktokindonesia #tips`;
+ tambah('chatCEO','🤖 Asisten Utama: Beres Bos, hasil videonya sudah di panel Hasil Video.');
+}
+tambah('chatCEO','🤖 Asisten Utama: Halo Bos, mau bikin video apa hari ini?');
+</script>
+</body>
+</html>
